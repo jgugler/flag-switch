@@ -170,6 +170,17 @@ In Firefox: `about:debugging#/runtime/this-firefox`, "Load Temporary Add-on", pi
 `manifest.json`. Check a container tab too (cookies must land in its store) and the
 Import flow, which continues in a tab.
 
+Store screenshots live in `store/screenshots/` (1280×800, used by both stores). They
+are rendered from the real popup via `preview/shots.html?shot=1|2|3` with curated
+data (`?shots` in `preview/stub.js`); with the preview server running, regenerate
+one with:
+
+```bash
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --user-data-dir=/tmp/flag-switch-shots --hide-scrollbars --force-device-scale-factor=1 --window-size=1280,800 --virtual-time-budget=5000 --screenshot="$PWD/store/screenshots/1-switch.png" "http://localhost:8788/preview/shots.html?shot=1"
+```
+
+Re-take them after visible UI changes; the store listings show what users get.
+
 Sanity check before handing anything over: `node --check popup.js`, and
 `npx web-ext lint` on the packaged files (the validator AMO runs on upload).
 

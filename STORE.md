@@ -32,8 +32,16 @@ built with the zip command in the README ("Publish" section).
 > Flag Switch talks only to Chrome's cookie and storage APIs. Nothing leaves
 > your browser: no tracking, no analytics, no network requests.
 
-**Screenshots:** 1280×800 or 640×400 PNG. Suggested shots: the popup with one live
-flag (badge visible), the All tab with domain groups, the add form.
+**Screenshots** (1280×800 PNG, accepted by both stores, upload in this order):
+
+1. `store/screenshots/1-switch.png` — the popup with two live flags, the live bar
+   and the toolbar badge
+2. `store/screenshots/2-all-sites.png` — the All tab grouped by domain
+3. `store/screenshots/3-add-flag.png` — the add form with a pasted URL cleaned up
+
+They show the real popup (curated, company-neutral data on `example.com` hosts),
+rendered by `preview/shots.html?shot=N` through headless Chrome; the command is in
+CLAUDE.md under Testing.
 
 ## Single purpose
 
@@ -77,7 +85,8 @@ flag (badge visible), the All tab with domain groups, the add form.
 - [x] No console output, no eval, no innerHTML with dynamic content
 - [ ] Test the zip via chrome://extensions → "Load unpacked" on the unzipped folder
       once more after packing
-- [ ] Screenshots taken (1280×800), listing text pasted, justifications pasted
+- [x] Screenshots taken (1280×800, `store/screenshots/`)
+- [ ] Listing text pasted, justifications pasted
 - [ ] Developer account has 2FA and the one-time $5 registration fee paid
 
 ## Firefox Add-ons (AMO)
@@ -95,6 +104,7 @@ site" (listed). The same zip as for Chrome.
 - **Source code:** not requested — nothing is minified, transpiled or bundled; the
   zip is the source.
 - **Category:** Web Development. **License:** MIT (see `LICENSE`).
+- **Screenshots:** the same three files from `store/screenshots/`.
 - **Summary / description / privacy:** reuse the Chrome texts above; AMO's
   summary limit is 250 characters, the manifest description fits.
 - **Notes for reviewers** (paste):
