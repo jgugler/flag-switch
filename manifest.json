@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Flag Switch",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Set test cookies on the current site and switch their values from a segmented control.",
   "minimum_chrome_version": "121",
   "homepage_url": "https://github.com/jgugler/flag-switch",

@@ -520,6 +520,23 @@ body {
 /* Import opened as a tab (Firefox): one centred column, nothing but the notice. */
 html { background: var(--surface); }
 
+/* Firefox clips the popup to its frame's outer curve, so a page painted edge to edge
+   covers the frame's rim in the corners. In Firefox only, paint the surface as a
+   rounded layer and leave the corner pixels transparent for the rim to show. */
+@supports (-moz-appearance: none) {
+  html,
+  body { background: transparent; }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    border-radius: 12px;
+    background: var(--surface);
+  }
+}
+
 body.import-view { margin: 48px auto; }
 
 body.import-view #toggleAdd,
