@@ -94,9 +94,7 @@ site" (listed). The same zip as for Chrome.
   data" at install. AMO requires this key for new add-ons.
 - **Source code:** not requested — nothing is minified, transpiled or bundled; the
   zip is the source.
-- **Category:** Web Development. **License:** AMO asks for one at submission; the
-  repository has no LICENSE file yet, so pick one (MIT is the usual choice for a tool
-  like this) and add it to the repo first.
+- **Category:** Web Development. **License:** MIT (see `LICENSE`).
 - **Summary / description / privacy:** reuse the Chrome texts above; AMO's
   summary limit is 250 characters, the manifest description fits.
 - **Notes for reviewers** (paste):

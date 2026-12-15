@@ -4,6 +4,8 @@ A small browser extension for Chrome and Firefox for switching test cookies on s
 
 ## Install
 
+Ready-made packages for both browsers are attached to each [GitHub release](https://github.com/jgugler/flag-switch/releases).
+
 **Chrome**
 
 1. Unzip the folder somewhere permanent, it stays on disk while the extension is installed.
@@ -58,3 +60,7 @@ Upload the zip to the [Chrome Web Store Developer Dashboard](https://chrome.goog
 ## Privacy
 
 Flag Switch collects no data. It talks only to the browser's cookie and storage APIs on your own machine: cookies are read and written by name, solely for the flags you registered, and your flag list lives in the browser's synced extension storage under your own profile. There is no server, no analytics and no network request of any kind.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
