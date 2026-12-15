@@ -10,6 +10,7 @@ Thumbs.db
 # Extension packaging — never commit the signing key
 *.zip
 *.crx
+*.xpi
 *.pem
 
 # Just in case tooling sneaks in (project is intentionally dependency-free)
