@@ -2,6 +2,13 @@
 
 A small browser extension for Chrome and Firefox for switching test cookies on stage. Paste in a cookie name, list the values it accepts, and flip between them from a segmented control.
 
+![The Flag Switch popup with two live flags: a green dot and outline mark each live override, and the live bar offers All off](store/screenshots/1-switch.png)
+
+<p>
+  <img src="store/screenshots/2-all-sites.png" width="49%" alt="The All tab, listing every flag grouped by domain">
+  <img src="store/screenshots/3-add-flag.png" width="49%" alt="The add form, where a pasted URL in the Domain field is cleaned up to its host name">
+</p>
+
 ## Install
 
 Ready-made packages for both browsers are attached to each [GitHub release](https://github.com/jgugler/flag-switch/releases).
