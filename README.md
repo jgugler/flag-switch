@@ -11,7 +11,7 @@ A small browser extension for Chrome and Firefox for switching test cookies on s
 
 ## Install
 
-Ready-made packages for both browsers are attached to each [GitHub release](https://github.com/jgugler/flag-switch/releases).
+Each [GitHub release](https://github.com/jgugler/flag-switch/releases) carries a zip for Chrome and a Mozilla-signed `.xpi` for Firefox.
 
 **Chrome**
 
@@ -70,7 +70,7 @@ zip -r flag-switch-$(python3 -c "import json;print(json.load(open('manifest.json
 
 1. Raise `version` in `manifest.json`, build the zip, and check it with `npx web-ext lint --self-hosted --source-dir <unzipped folder>`.
 2. Upload the zip on the [Firefox Add-on Developer Hub](https://addons.mozilla.org/developers/) as "On your own" (unlisted). Signing is automatic, usually within minutes.
-3. Download the signed file, rename it to `flag-switch-<version>.xpi`, and attach it to the GitHub release `v<version>`.
+3. Download the signed file, rename it to `flag-switch-<version>.xpi`, and attach it to the GitHub release `v<version>`. The release carries only this `.xpi` and the Chrome zip; the zip you uploaded to Mozilla stays local.
 4. Add the version to `updates.json`, its `update_link` pointing at that release asset, and push. Installed copies pick it up within a day.
 
 Do step 4 only after the `.xpi` is attached; a listed version whose download is missing makes Firefox's update check fail.
