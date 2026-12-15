@@ -1,6 +1,7 @@
-# Chrome Web Store submission notes
+# Store submission notes
 
-Everything the Developer Dashboard asks for, ready to paste. The package itself is
+Everything the Chrome Web Store and Firefox Add-ons (AMO) ask for, ready to paste.
+One zip serves both stores. The package itself is
 built with the zip command in the README ("Publish" section).
 
 ## Listing
@@ -69,6 +70,8 @@ flag (badge visible), the All tab with domain groups, the add form.
 
 - [x] Manifest V3, no remote code, no inline scripts
 - [x] Permissions minimal: `cookies`, `storage` + host permissions (no `tabs`)
+- [x] One manifest for both browsers: `service_worker` for Chrome, `scripts` for
+      Firefox (ignored by Chrome 121+, hence `minimum_chrome_version: 121`)
 - [x] 16/48/128 px icons in the package, 128 required by the store
 - [x] Bundled font ships with its OFL license (`fonts/LICENSE.txt`)
 - [x] No console output, no eval, no innerHTML with dynamic content
@@ -76,3 +79,38 @@ flag (badge visible), the All tab with domain groups, the add form.
       once more after packing
 - [ ] Screenshots taken (1280×800), listing text pasted, justifications pasted
 - [ ] Developer account has 2FA and the one-time $5 registration fee paid
+
+## Firefox Add-ons (AMO)
+
+Submit at https://addons.mozilla.org/developers/ → "Submit a New Add-on" → "On this
+site" (listed). The same zip as for Chrome.
+
+- **Add-on ID:** `flag-switch@jgugler.github.io` (in the manifest). Permanent once
+  the first version is signed; every later upload must keep it.
+- **Minimum version:** Firefox 140 (`strict_min_version`), the first release that
+  understands the data-consent key below.
+- **Data collection:** declared in the manifest as
+  `data_collection_permissions: { required: ["none"] }`, so Firefox shows "collects no
+  data" at install. AMO requires this key for new add-ons.
+- **Source code:** not requested — nothing is minified, transpiled or bundled; the
+  zip is the source.
+- **Category:** Web Development. **License:** AMO asks for one at submission; the
+  repository has no LICENSE file yet, so pick one (MIT is the usual choice for a tool
+  like this) and add it to the repo first.
+- **Summary / description / privacy:** reuse the Chrome texts above; AMO's
+  summary limit is 250 characters, the manifest description fits.
+- **Notes for reviewers** (paste):
+
+  > Flag Switch sets, switches and removes developer-defined test cookies on the
+  > site in the active tab. Host permissions are used only for the cookies API and
+  > to read the active tab's URL; no content scripts, no remote code, no network
+  > requests. Container tabs and private windows are supported by passing the tab's
+  > cookieStoreId. Import opens the popup page in a tab (popup.html?import) because
+  > Firefox closes action popups when a file picker opens.
+
+### AMO checklist
+
+- [ ] `npx web-ext lint` passes on the unzipped package (the validator AMO runs)
+- [ ] Tested via about:debugging → "Load Temporary Add-on", including a container
+      tab and the Import flow
+- [ ] Firefox account with 2FA (required for AMO submissions)

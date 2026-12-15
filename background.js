@@ -29,9 +29,10 @@ async function liveCount(tab) {
   if (!/^https?:$/.test(url.protocol)) return 0;
 
   const flags = (await getFlags()).filter((flag) => matchesSite(url, flag));
+  const store = tab.cookieStoreId ? { storeId: tab.cookieStoreId } : {};
   const cookies = await Promise.all(
     flags.map((flag) =>
-      chrome.cookies.get({ url: cookieUrl(url, flag), name: flag.name }).catch(() => null)
+      chrome.cookies.get({ url: cookieUrl(url, flag), name: flag.name, ...store }).catch(() => null)
     )
   );
   return cookies.filter(Boolean).length;

@@ -2,6 +2,11 @@ const STORE_KEY = "flagSwitch";
 const COOKIE_DAYS = 90;
 const NAME_INVALID = /[\s;=,]/;
 const VALUE_INVALID = /[\s;,"\\]/;
+const HOST_ORIGINS = ["http://*/*", "https://*/*"];
+// Firefox closes an action popup the moment a file picker opens, which destroys the
+// change handler. There, Import continues in a tab opened with ?import.
+const PICKER_CLOSES_POPUP = location.protocol === "moz-extension:";
+const IMPORT_VIEW = new URLSearchParams(location.search).has("import");
 
 const el = {
   host: document.getElementById("host"),
@@ -43,6 +48,12 @@ async function init() {
   if (stored[STORE_KEY]) state = { ...state, ...stored[STORE_KEY] };
   el.autoReload.checked = state.autoReload;
 
+  if (IMPORT_VIEW) {
+    bind();
+    showImportView();
+    return;
+  }
+
   [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   try {
     tabUrl = new URL(tab.url);
@@ -54,11 +65,21 @@ async function init() {
 
   if (!tabUrl || !/^https?:$/.test(tabUrl.protocol)) {
     tabUrl = null;
-    el.host.textContent = "no site";
-    showNotice("Open a http or https page to set cookies on it. Export and import still work here.");
     el.toggleAdd.disabled = true;
     el.toggleAdd.title = "Open an http or https page to add flags";
     el.tabs.hidden = true;
+    // Without host access the tab URL is unreadable, so a site can look like "no site".
+    // Users can revoke access at any time (Firefox add-on settings, Chrome site access).
+    if (await chrome.permissions.contains({ origins: HOST_ORIGINS })) {
+      el.host.textContent = "no site";
+      showNotice("Open a http or https page to set cookies on it. Export and import still work here.");
+    } else {
+      el.host.textContent = "site access needed";
+      showNotice("Flag Switch needs access to websites to read and set its test cookies.", {
+        label: "Allow site access",
+        onClick: requestAccess
+      });
+    }
     return;
   }
 
@@ -87,10 +108,7 @@ function bind() {
     setSettingsOpen(false);
     exportFlags();
   });
-  el.importBtn.addEventListener("click", () => {
-    setSettingsOpen(false);
-    el.importFile.click();
-  });
+  el.importBtn.addEventListener("click", startImport);
   el.importFile.addEventListener("change", importFlags);
   el.list.addEventListener("scroll", updateScrollHint);
   el.allOff.addEventListener("click", async () => {
@@ -99,7 +117,7 @@ function bind() {
       if ((await readValue(flag)) !== null) liveFlags.push(flag);
     }
     await Promise.all(
-      liveFlags.map((flag) => chrome.cookies.remove({ url: cookieUrl(flag), name: flag.name }))
+      liveFlags.map((flag) => chrome.cookies.remove({ url: cookieUrl(flag), name: flag.name, ...store() }))
     );
     if (state.autoReload) chrome.tabs.reload(tab.id);
     announce(`${liveFlags.length} ${liveFlags.length === 1 ? "override" : "overrides"} removed`);
@@ -128,9 +146,45 @@ function setSettingsOpen(open) {
   el.settingsBtn.setAttribute("aria-expanded", String(open));
 }
 
-function showNotice(message) {
+function showNotice(message, action) {
   el.notice.textContent = message;
+  if (action) {
+    const button = textButton(action.label, action.onClick);
+    button.classList.add("notice-action");
+    el.notice.append(button);
+  }
   el.notice.hidden = false;
+}
+
+// Firefox keeps each container's (and private window's) cookies in a separate store;
+// writing without the tab's store would set a cookie the page never sees. Chrome
+// leaves cookieStoreId undefined, so nothing changes there.
+function store() {
+  return tab && tab.cookieStoreId ? { storeId: tab.cookieStoreId } : {};
+}
+
+async function requestAccess() {
+  if (await chrome.permissions.request({ origins: HOST_ORIGINS })) location.reload();
+}
+
+function startImport() {
+  setSettingsOpen(false);
+  if (PICKER_CLOSES_POPUP && !IMPORT_VIEW) {
+    chrome.tabs.create({ url: chrome.runtime.getURL("popup.html?import") });
+    window.close();
+    return;
+  }
+  el.importFile.click();
+}
+
+function showImportView() {
+  document.body.classList.add("import-view");
+  document.querySelector(".host-label").textContent = "Flag Switch";
+  el.host.textContent = "Import flags";
+  showNotice("Choose the export file your dev sent you. Flags already in your list are skipped.", {
+    label: "Choose file",
+    onClick: startImport
+  });
 }
 
 function updateScrollHint() {
@@ -207,7 +261,7 @@ function cookieUrl(flag) {
 }
 
 async function readValue(flag) {
-  const cookie = await chrome.cookies.get({ url: cookieUrl(flag), name: flag.name });
+  const cookie = await chrome.cookies.get({ url: cookieUrl(flag), name: flag.name, ...store() });
   return cookie ? cookie.value : null;
 }
 
@@ -215,9 +269,10 @@ async function applyValue(flag, value) {
   const url = cookieUrl(flag);
   try {
     if (value === null) {
-      await chrome.cookies.remove({ url, name: flag.name });
+      await chrome.cookies.remove({ url, name: flag.name, ...store() });
     } else {
       await chrome.cookies.set({
+        ...store(),
         url,
         name: flag.name,
         value,
@@ -267,7 +322,7 @@ async function render() {
       starters.className = "empty-actions";
       starters.append(
         textButton("Add a flag", () => openForm(null)),
-        textButton("Import", () => el.importFile.click())
+        textButton("Import", startImport)
       );
       el.list.append(starters);
     }
@@ -601,8 +656,11 @@ function exportFlags() {
   const anchor = document.createElement("a");
   anchor.href = url;
   anchor.download = "flag-switch.json";
+  document.body.append(anchor);
   anchor.click();
-  URL.revokeObjectURL(url);
+  anchor.remove();
+  // Revoking synchronously can cancel the download before Firefox has read the blob.
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 async function importFlags(event) {
@@ -628,14 +686,20 @@ async function importFlags(event) {
     state.flags.push(...fresh);
     await persist();
     const skipped = incoming.length - fresh.length;
-    announce(
+    const summary =
       skipped > 0
         ? `${fresh.length} imported, ${skipped} skipped`
-        : `${fresh.length} ${fresh.length === 1 ? "flag" : "flags"} imported`
-    );
+        : `${fresh.length} ${fresh.length === 1 ? "flag" : "flags"} imported`;
+    announce(summary);
+    if (IMPORT_VIEW) {
+      showNotice(`${summary}. You can close this tab.`, { label: "Import another file", onClick: startImport });
+    }
     render();
   } catch {
-    showNotice("That file is not a Flag Switch export. Expected a JSON array of flags.");
+    showNotice(
+      "That file is not a Flag Switch export. Expected a JSON array of flags.",
+      IMPORT_VIEW ? { label: "Choose another file", onClick: startImport } : undefined
+    );
   }
   event.target.value = "";
 }

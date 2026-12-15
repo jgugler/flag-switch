@@ -2,14 +2,15 @@
 
 ## What this is
 
-Flag Switch, a Chrome extension (Manifest V3) for switching a/b test cookies on stage
-environments. Devs hand over a cookie name and its accepted values, for example
+Flag Switch, a browser extension (Manifest V3) for Chrome and Firefox that switches a/b
+test cookies on stage environments. Devs hand over a cookie name and its accepted values, for example
 `checkout-ab` with `a` and `b`. The popup stores that flag and renders a segmented
 control so the value can be switched in one click.
 
 Built for shop teams testing feature variants on stage environments. Distributed as
-an unpacked folder and packaged for the Chrome Web Store via the zip command in the
-README; `STORE.md` holds the listing and review answers.
+an unpacked folder and packaged for the Chrome Web Store and Firefox Add-ons (AMO) via
+the zip command in the README; one zip serves both stores. `STORE.md` holds the
+listings and review answers.
 
 ## Constraints, do not break these
 
@@ -20,6 +21,9 @@ README; `STORE.md` holds the listing and review answers.
   `tab.url` where it matters. Do not add permissions without asking.
 - **No network calls.** The extension talks to `chrome.cookies` and `chrome.storage` only.
   Nothing leaves the browser.
+- **One codebase, one manifest, both browsers.** The same folder loads unpacked in
+  Chrome and Firefox. Do not fork files per browser or add a build step to generate
+  manifests; branch on capabilities in code instead (see Cross-browser below).
 - **No inline scripts or styles** in `popup.html`, MV3 CSP forbids them.
 - **No `innerHTML` with dynamic content.** The popup builds DOM nodes in `popup.js`.
 
@@ -28,7 +32,7 @@ README; `STORE.md` holds the listing and review answers.
 | File | Role |
 | --- | --- |
 | `manifest.json` | MV3 manifest, permissions, action popup, background worker, icons |
-| `background.js` | Service worker: keeps the toolbar badge in sync with live overrides |
+| `background.js` | Background script (service worker in Chrome, event page in Firefox): keeps the toolbar badge in sync with live overrides |
 | `popup.html` | Popup markup: header, add and edit form, flag list, footer |
 | `popup.css` | All styles, CSS custom properties, dark theme only |
 | `popup.js` | All logic: storage, cookie read and write, rendering, export and import |
@@ -94,6 +98,31 @@ path, existing installs already hold data.
   switch, navigation, cookie and storage changes. No badge means no override is live
   on the site in front of you.
 
+## Cross-browser
+
+The code uses the `chrome.*` namespace with promises, which Firefox MV3 supports as-is.
+
+- **Manifest.** `background` lists both `service_worker` (Chrome) and `scripts`
+  (Firefox, which has no extension service workers); Chrome 121+ ignores `scripts`,
+  hence `minimum_chrome_version: 121`. `browser_specific_settings.gecko` holds the
+  add-on ID `flag-switch@jgugler.github.io` (permanent once published on AMO; also
+  needed for `storage.sync`), `strict_min_version: 140.0` and
+  `data_collection_permissions: { required: ["none"] }`, which AMO requires.
+- **Cookie stores.** Every cookies call passes `storeId: tab.cookieStoreId` when the
+  tab has one (`store()` in `popup.js`, the same in `background.js`). Firefox keeps
+  container tabs and private windows in separate stores; without it a cookie lands in
+  the default store and the page never sees it. Chrome leaves it undefined.
+- **Site access is revocable** in both browsers (Firefox add-on permissions, Chrome
+  site access). Without it `tab.url` is unreadable, so the popup checks
+  `permissions.contains` and offers "Allow site access" (`permissions.request`)
+  instead of claiming there is no site.
+- **Import in Firefox** opens `popup.html?import` in a tab, because Firefox closes an
+  action popup the moment a file picker opens, killing the change handler. Detected
+  by `location.protocol === "moz-extension:"`; the `?import` view hides everything but
+  a notice with a file button and shows the result there.
+- **Export** attaches the anchor before clicking and revokes the blob URL after a
+  delay; revoking synchronously can cancel the download in Firefox.
+
 ## Design language
 
 Minimal and disciplined, graphite dark theme only, the popup does not follow the system
@@ -137,7 +166,12 @@ There is no test runner. Manual loop:
 4. Verify against DevTools, Application, Cookies, that name, value, domain and path match.
 5. Errors from the popup surface in its own console: right click the popup, Inspect.
 
-Sanity check before handing anything over: `node --check popup.js`.
+In Firefox: `about:debugging#/runtime/this-firefox`, "Load Temporary Add-on", pick
+`manifest.json`. Check a container tab too (cookies must land in its store) and the
+Import flow, which continues in a tab.
+
+Sanity check before handing anything over: `node --check popup.js`, and
+`npx web-ext lint` on the packaged files (the validator AMO runs on upload).
 
 ## Open items
 

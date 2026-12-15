@@ -1,22 +1,34 @@
 # Flag Switch
 
-A small Chrome extension for switching test cookies on stage. Paste in a cookie name, list the values it accepts, and flip between them from a segmented control.
+A small browser extension for Chrome and Firefox for switching test cookies on stage. Paste in a cookie name, list the values it accepts, and flip between them from a segmented control.
 
 ## Install
+
+**Chrome**
 
 1. Unzip the folder somewhere permanent, it stays on disk while the extension is installed.
 2. Open `chrome://extensions` and turn on Developer mode.
 3. Click "Load unpacked" and pick the `flag-switch` folder.
 4. Pin it to the toolbar.
 
+**Firefox** (140 or newer)
+
+1. Open `about:debugging#/runtime/this-firefox`.
+2. Click "Load Temporary Add-on" and pick `manifest.json` in the folder.
+3. Pin it to the toolbar from the extensions (puzzle) menu.
+
+A temporary add-on is removed when Firefox restarts; for a permanent install use the signed version from Firefox Add-ons.
+
 ## Use
 
 1. Open the stage page you want to test.
-2. Click the icon, then `+`.
+2. Click the icon, then Add flag.
 3. Cookie name: `checkout-ab`. Values: `a, b`. Domain: leave empty.
 4. The flag appears with an `Off | a | b` control. Click a value to set the cookie, click Off to delete it.
 
-Off is neutral, an active variant is filled green and the card gets a green outline, so you can see at a glance whether an override is live on the page you are looking at.
+Off is neutral; when a variant is set the card shows a green dot and outline and the toolbar icon a green count, so you can see at a glance whether an override is live on the page you are looking at.
+
+In Firefox, flags work in container tabs and private windows too: cookies go to the cookie store of the tab you are on. Import continues in a tab, since Firefox closes the popup when a file picker opens.
 
 ## Behaviour and defaults
 
@@ -27,7 +39,7 @@ Off is neutral, an active variant is filled green and the card gets a green outl
 - **Secure.** Set automatically when the page is https.
 - **Badge.** The toolbar icon shows a count of the overrides live on the current tab, so you can tell without opening the popup.
 - **Reload on change.** On by default, toggle in the footer.
-- **Storage.** Flags live in `chrome.storage.sync`, so they follow your Chrome profile.
+- **Storage.** Flags live in the browser's synced extension storage, so they follow your Chrome profile or Firefox account (if add-on sync is on).
 
 ## Sharing with the team
 
@@ -35,14 +47,14 @@ Export writes a `flag-switch.json` with the flag list. Anyone with the extension
 
 ## Publish
 
-The Chrome Web Store package is just the runtime files, none of the docs or dev tooling:
+The store package is just the runtime files, none of the docs or dev tooling. The same zip goes to both stores, the manifest carries the settings for both browsers:
 
 ```bash
 zip -r flag-switch-$(python3 -c "import json;print(json.load(open('manifest.json'))['version'])").zip manifest.json background.js popup.html popup.css popup.js icons fonts
 ```
 
-Upload the zip in the [Developer Dashboard](https://chrome.google.com/webstore/devconsole). `STORE.md` carries the listing text, the single-purpose statement and the permission justifications ready to paste.
+Upload the zip to the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole) and to the [Firefox Add-on Developer Hub](https://addons.mozilla.org/developers/). Check it first with `npx web-ext lint --source-dir <unzipped folder>`, the validator AMO runs on upload. `STORE.md` carries the listing text and the review answers for both stores.
 
 ## Privacy
 
-Flag Switch collects no data. It talks only to Chrome's cookie and storage APIs on your own machine: cookies are read and written by name, solely for the flags you registered, and your flag list lives in `chrome.storage.sync` under your own Chrome profile. There is no server, no analytics and no network request of any kind.
+Flag Switch collects no data. It talks only to the browser's cookie and storage APIs on your own machine: cookies are read and written by name, solely for the flags you registered, and your flag list lives in the browser's synced extension storage under your own profile. There is no server, no analytics and no network request of any kind.

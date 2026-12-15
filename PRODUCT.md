@@ -34,18 +34,20 @@ with no free-text cookie editing, no wrong values, and no hunting through cookie
 - Used on stage/test environments, not production.
 - Devs distribute flag definitions to the team; the JSON export/import exists so a
   ready-made set can be shared instead of a list in a chat message.
-- Flags live in `chrome.storage.sync`, so they follow the user's Chrome profile.
+- Flags live in `chrome.storage.sync`, so they follow the user's Chrome profile or
+  Firefox account.
 - The toolbar badge counts overrides live on the current site; the This site / All
   tabs scope the list to the tab's host or show everything grouped by domain.
 
 ## Capabilities and Constraints
 
+- Chrome and Firefox from one codebase and one manifest; no per-browser forks.
 - Manifest V3. Permissions stay minimal: `cookies` and `storage` plus http/https
   host permissions (no `tabs`). Distributed as an unpacked folder and packaged for
-  the Chrome Web Store; future work must keep permissions minimal and
-  store-review-friendly.
+  both stores; future work must keep permissions minimal and
+  store-review-friendly in both stores (Chrome Web Store and Firefox Add-ons).
 - No build step, no dependencies, no frameworks: plain HTML, CSS and JS loaded
-  directly by Chrome.
+  directly by the browser.
 - No network calls. The extension talks to `chrome.cookies` and `chrome.storage`
   only; assets like fonts are bundled locally.
 - MV3 CSP: no inline scripts or styles; no `innerHTML` with dynamic content.
