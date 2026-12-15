@@ -1,6 +1,7 @@
 # Store submission notes
 
-Everything the Chrome Web Store and Firefox Add-ons (AMO) ask for, ready to paste.
+Everything the Chrome Web Store asks for, ready to paste, and the unlisted Firefox
+Add-ons (AMO) signing flow.
 One zip serves both stores. The package itself is
 built with the zip command in the README ("Publish" section).
 
@@ -89,10 +90,15 @@ CLAUDE.md under Testing.
 - [ ] Listing text pasted, justifications pasted
 - [ ] Developer account has 2FA and the one-time $5 registration fee paid
 
-## Firefox Add-ons (AMO)
+## Firefox Add-ons (AMO), unlisted
 
-Submit at https://addons.mozilla.org/developers/ → "Submit a New Add-on" → "On this
-site" (listed). The same zip as for Chrome.
+Firefox is distributed unlisted: no public AMO page, no listing review. Submit at
+https://addons.mozilla.org/developers/ → "Submit a New Add-on" → "On your own". The
+same zip as for Chrome. AMO signs it automatically; the signed `.xpi` goes on the
+GitHub release and `updates.json` tells installed copies about it (README, Publish).
+
+- **Updates:** `gecko.update_url` points at `updates.json` on the main branch. It is
+  baked into every signed version, so never remove it or move the file.
 
 - **Add-on ID:** `flag-switch@jgugler.github.io` (in the manifest). Permanent once
   the first version is signed; every later upload must keep it.
@@ -103,11 +109,10 @@ site" (listed). The same zip as for Chrome.
   data" at install. AMO requires this key for new add-ons.
 - **Source code:** not requested — nothing is minified, transpiled or bundled; the
   zip is the source.
-- **Category:** Web Development. **License:** MIT (see `LICENSE`).
-- **Screenshots:** the same three files from `store/screenshots/`.
-- **Summary / description / privacy:** reuse the Chrome texts above; AMO's
-  summary limit is 250 characters, the manifest description fits.
-- **Notes for reviewers** (paste):
+- **License:** MIT (see `LICENSE`). Unlisted submissions ask for no category,
+  description or screenshots.
+- **Firefox for Android:** leave it unticked; the popup is untested there.
+- **Notes for reviewers** (optional for unlisted; paste if asked):
 
   > Flag Switch sets, switches and removes developer-defined test cookies on the
   > site in the active tab. Host permissions are used only for the cookies API and
@@ -120,6 +125,8 @@ site" (listed). The same zip as for Chrome.
 
 - [x] `npx web-ext lint` on the package: 0 errors. The one expected warning,
       BACKGROUND_SERVICE_WORKER_IGNORED, is the Chrome half of the shared manifest
+- [ ] Re-lint with `--self-hosted` after adding `update_url`
 - [ ] Tested via about:debugging → "Load Temporary Add-on", including a container
       tab and the Import flow
 - [ ] Firefox account with 2FA (required for AMO submissions)
+- [ ] Signed `.xpi` renamed to `flag-switch-1.0.0.xpi` and attached to release v1.0.0

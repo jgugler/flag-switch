@@ -1,0 +1,12 @@
+{
+  "addons": {
+    "flag-switch@jgugler.github.io": {
+      "updates": [
+        {
+          "version": "1.0.0",
+          "update_link": "https://github.com/jgugler/flag-switch/releases/download/v1.0.0/flag-switch-1.0.0.xpi"
+        }
+      ]
+    }
+  }
+}

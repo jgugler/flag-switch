@@ -8,8 +8,9 @@ test cookies on stage environments. Devs hand over a cookie name and its accepte
 control so the value can be switched in one click.
 
 Built for shop teams testing feature variants on stage environments. Distributed as
-an unpacked folder and packaged for the Chrome Web Store and Firefox Add-ons (AMO) via
-the zip command in the README; one zip serves both stores. `STORE.md` holds the
+an unpacked folder, through the Chrome Web Store, and for Firefox as an unlisted,
+Mozilla-signed `.xpi` on the GitHub releases that updates itself via `updates.json`.
+One zip serves both. `STORE.md` holds the
 listings and review answers.
 
 ## Constraints, do not break these
@@ -108,6 +109,10 @@ The code uses the `chrome.*` namespace with promises, which Firefox MV3 supports
   add-on ID `flag-switch@jgugler.github.io` (permanent once published on AMO; also
   needed for `storage.sync`), `strict_min_version: 140.0` and
   `data_collection_permissions: { required: ["none"] }`, which AMO requires.
+- **Updates (Firefox).** `gecko.update_url` points at `updates.json` on `main`. Every
+  signed version carries that URL, so the file must stay at that path forever. Each
+  release adds an entry whose `update_link` is the `flag-switch-<version>.xpi` asset
+  on the GitHub release; add it only once the asset is attached.
 - **Cookie stores.** Every cookies call passes `storeId: tab.cookieStoreId` when the
   tab has one (`store()` in `popup.js`, the same in `background.js`). Firefox keeps
   container tabs and private windows in separate stores; without it a cookie lands in
@@ -182,7 +187,8 @@ one with:
 Re-take them after visible UI changes; the store listings show what users get.
 
 Sanity check before handing anything over: `node --check popup.js`, and
-`npx web-ext lint` on the packaged files (the validator AMO runs on upload).
+`npx web-ext lint --self-hosted` on the packaged files (the validator AMO runs on
+upload; `--self-hosted` because of `update_url`).
 
 ## Open items
 

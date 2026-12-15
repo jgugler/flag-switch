@@ -22,11 +22,13 @@ Ready-made packages for both browsers are attached to each [GitHub release](http
 
 **Firefox** (140 or newer)
 
-1. Open `about:debugging#/runtime/this-firefox`.
-2. Click "Load Temporary Add-on" and pick `manifest.json` in the folder.
+1. Download `flag-switch-<version>.xpi` from the latest [release](https://github.com/jgugler/flag-switch/releases) and open it in Firefox (drag it into a window, or File → Open File).
+2. Confirm the install prompt.
 3. Pin it to the toolbar from the extensions (puzzle) menu.
 
-A temporary add-on is removed when Firefox restarts; for a permanent install use the signed version from Firefox Add-ons.
+The `.xpi` is signed by Mozilla, so it stays installed, and Firefox updates it automatically when a new release is published.
+
+For development, load the folder instead: `about:debugging#/runtime/this-firefox`, "Load Temporary Add-on", pick `manifest.json`. A temporary add-on is removed when Firefox restarts.
 
 ## Use
 
@@ -62,7 +64,16 @@ The store package is just the runtime files, none of the docs or dev tooling. Th
 zip -r flag-switch-$(python3 -c "import json;print(json.load(open('manifest.json'))['version'])").zip manifest.json background.js popup.html popup.css popup.js icons fonts LICENSE
 ```
 
-Upload the zip to the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole) and to the [Firefox Add-on Developer Hub](https://addons.mozilla.org/developers/). Check it first with `npx web-ext lint --source-dir <unzipped folder>`, the validator AMO runs on upload. `STORE.md` carries the listing text and the review answers for both stores.
+**Chrome:** upload the zip to the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole). `STORE.md` carries the listing text and the review answers.
+
+**Firefox** is distributed unlisted: Mozilla signs it, the GitHub release hosts it, and installs update themselves through `updates.json`. For each release:
+
+1. Raise `version` in `manifest.json`, build the zip, and check it with `npx web-ext lint --self-hosted --source-dir <unzipped folder>`.
+2. Upload the zip on the [Firefox Add-on Developer Hub](https://addons.mozilla.org/developers/) as "On your own" (unlisted). Signing is automatic, usually within minutes.
+3. Download the signed file, rename it to `flag-switch-<version>.xpi`, and attach it to the GitHub release `v<version>`.
+4. Add the version to `updates.json`, its `update_link` pointing at that release asset, and push. Installed copies pick it up within a day.
+
+Do step 4 only after the `.xpi` is attached; a listed version whose download is missing makes Firefox's update check fail.
 
 ## Privacy
 
