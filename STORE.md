@@ -87,8 +87,8 @@ site" (listed). The same zip as for Chrome.
 
 - **Add-on ID:** `flag-switch@jgugler.github.io` (in the manifest). Permanent once
   the first version is signed; every later upload must keep it.
-- **Minimum version:** Firefox 140 (`strict_min_version`), the first release that
-  understands the data-consent key below.
+- **Minimum version:** Firefox 140 on desktop, 142 on Android (`gecko_android`), the
+  first releases that understand the data-consent key below.
 - **Data collection:** declared in the manifest as
   `data_collection_permissions: { required: ["none"] }`, so Firefox shows "collects no
   data" at install. AMO requires this key for new add-ons.
@@ -110,7 +110,8 @@ site" (listed). The same zip as for Chrome.
 
 ### AMO checklist
 
-- [ ] `npx web-ext lint` passes on the unzipped package (the validator AMO runs)
+- [x] `npx web-ext lint` on the package: 0 errors. The one expected warning,
+      BACKGROUND_SERVICE_WORKER_IGNORED, is the Chrome half of the shared manifest
 - [ ] Tested via about:debugging → "Load Temporary Add-on", including a container
       tab and the Import flow
 - [ ] Firefox account with 2FA (required for AMO submissions)
