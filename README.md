@@ -52,7 +52,7 @@ Export writes a `flag-switch.json` with the flag list. Anyone with the extension
 The store package is just the runtime files, none of the docs or dev tooling. The same zip goes to both stores, the manifest carries the settings for both browsers:
 
 ```bash
-zip -r flag-switch-$(python3 -c "import json;print(json.load(open('manifest.json'))['version'])").zip manifest.json background.js popup.html popup.css popup.js icons fonts
+zip -r flag-switch-$(python3 -c "import json;print(json.load(open('manifest.json'))['version'])").zip manifest.json background.js popup.html popup.css popup.js icons fonts LICENSE
 ```
 
 Upload the zip to the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole) and to the [Firefox Add-on Developer Hub](https://addons.mozilla.org/developers/). Check it first with `npx web-ext lint --source-dir <unzipped folder>`, the validator AMO runs on upload. `STORE.md` carries the listing text and the review answers for both stores.
